@@ -4,13 +4,20 @@
   Created by Bodmer 15th Jan 2017
   ==================================================================================*/
 
+#include <Arduino.h> 
+#include <SPIFFS.h>
+#include <JPEGDecoder.h>
+#include <TFT_eSPI.h>
+#include "JPEG_functions.h"
+
+
 // Return the minimum of two values a and b
 #define minimum(a,b)     (((a) < (b)) ? (a) : (b))
 
 //====================================================================================
 //   Opens the image file and prime the Jpeg decoder
 //====================================================================================
-void drawJpeg(const char *filename, int xpos, int ypos) {
+void drawJpeg(TFT_eSPI& tft, const char *filename, int xpos, int ypos) {
 
   Serial.println("===========================");
   Serial.print("Drawing file: "); Serial.println(filename);
@@ -35,7 +42,7 @@ void drawJpeg(const char *filename, int xpos, int ypos) {
 //    jpegInfo();
 
     // render the image onto the screen at given coordinates
-    jpegRender(xpos, ypos);
+    jpegRender(tft, xpos, ypos);
   }
   else {
     Serial.println("Jpeg file format not supported!");
@@ -45,7 +52,7 @@ void drawJpeg(const char *filename, int xpos, int ypos) {
 //====================================================================================
 //   Decode and render the Jpeg image onto the TFT screen
 //====================================================================================
-void jpegRender(int xpos, int ypos) {
+void jpegRender(TFT_eSPI& tft, int xpos, int ypos) {
 
   // retrieve infomration about the image
   uint16_t  *pImg;
@@ -73,7 +80,7 @@ void jpegRender(int xpos, int ypos) {
   max_y += ypos;
 
   // read each MCU block until there are no more
-  while ( JpegDec.read()) { // Swap byte order so the SPI buffer can be used
+  while ( JpegDec.readSwappedBytes()) { // Swap byte order so the SPI buffer can be used
 
     // save a pointer to the image block
     pImg = JpegDec.pImage;

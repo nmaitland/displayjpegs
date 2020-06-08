@@ -7,14 +7,14 @@
   ==================================================================================*/
 
 
+#include <Arduino.h>
 #include <TFT_eSPI.h>
 #include <SPI.h>
 #include <Wire.h>
 #include <Button2.h>
 #include "FS.h"
 #include "SPIFFS.h"
-#include <JPEGDecoder.h>
-
+#include "JPEG_functions.h"
 
 #ifndef TFT_DISPOFF
 #define TFT_DISPOFF 0x28
@@ -51,25 +51,6 @@ void espDelay(int ms)
     esp_light_sleep_start();
 }
 
-void button_init()
-{
-    btn1.setPressedHandler([](Button2 & b) {
-      Serial.println("btn 1 pressed - changing screen colour");
-      change_colour();
-    });
-
-    btn2.setPressedHandler([](Button2 & b) {
-      Serial.println("btn 2 pressed - displaying next file");
-      displayNextFile();
-    });
-}
-
-void button_loop()
-{
-    btn1.loop();
-    btn2.loop();
-}
-
 void change_colour() {
 
     static int nextColour = 0;
@@ -93,7 +74,6 @@ void change_colour() {
     }
     nextColour++;
 }
-
 
 void initFiles() 
 {
@@ -144,7 +124,26 @@ void displayNextFile()
   } while (newFile == lastFile);
   lastFile = newFile;
 
-  drawJpeg(jpegList[newFile], 0, 0);
+  drawJpeg(tft, jpegList[newFile], 0, 0);
+}
+
+void button_init()
+{
+    btn1.setPressedHandler([](Button2 & b) {
+      Serial.println("btn 1 pressed - changing screen colour");
+      change_colour();
+    });
+
+    btn2.setPressedHandler([](Button2 & b) {
+      Serial.println("btn 2 pressed - displaying next file");
+      displayNextFile();
+    });
+}
+
+void button_loop()
+{
+    btn1.loop();
+    btn2.loop();
 }
 
 void setup()
